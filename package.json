@@ -1,0 +1,12 @@
+{
+  "name": "ironhaus-gym",
+  "version": "1.0.0",
+  "description": "Gym landing page + owner admin portal (Express + JSON file DB)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

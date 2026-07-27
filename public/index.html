@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRONHAUS — Strength Lives Here</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --ink-2: #111111;
+    --ink-3: #1a1a1a;
+    --volt: #d8ff2e;
+    --volt-dim: #a8c920;
+    --bone: #f2f0e9;
+    --gray: #8a8a82;
+    --line: #262622;
+    --display: "Anton", sans-serif;
+    --cond: "Barlow Condensed", sans-serif;
+    --body: "Barlow", sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--ink);
+    color: var(--bone);
+    font-family: var(--body);
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--volt); color: var(--ink); }
+
+  /* grain overlay */
+  body::after {
+    content: "";
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    opacity: .05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- nav ---------- */
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(10,10,10,.88);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .logo {
+    font-family: var(--display);
+    font-size: 1.5rem; letter-spacing: .04em;
+    color: var(--bone); text-decoration: none;
+  }
+  .logo span { color: var(--volt); }
+  .nav-links { display: flex; gap: 28px; align-items: center; }
+  .nav-links a {
+    color: var(--gray); text-decoration: none;
+    font-family: var(--cond); font-weight: 600;
+    font-size: .95rem; letter-spacing: .12em; text-transform: uppercase;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--volt); }
+  .nav-cta {
+    background: var(--volt); color: var(--ink) !important;
+    padding: 9px 20px;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  }
+  @media (max-width: 640px) { .nav-links a:not(.nav-cta) { display: none; } }
+
+  /* ---------- hero ---------- */
+  .hero {
+    position: relative;
+    padding: clamp(70px, 12vh, 130px) 0 90px;
+    border-bottom: 1px solid var(--line);
+    background:
+      radial-gradient(ellipse 80% 60% at 70% 10%, rgba(216,255,46,.07), transparent 60%),
+      repeating-linear-gradient(-45deg, transparent 0 26px, rgba(242,240,233,.015) 26px 27px);
+    isolation: isolate;
+    overflow: hidden;
+  }
+  /* hero photo layer — grayscaled + darkened so type stays readable */
+  .hero::before {
+    content: "";
+    position: absolute; inset: 0;
+    z-index: -1;
+    background-image: url("images/hero.jpg");
+    background-size: cover;
+    background-position: center right;
+    filter: grayscale(.85) contrast(1.1) brightness(.9);
+  }
+  .hero::after {
+    content: "";
+    position: absolute; inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, rgba(10,10,10,.96) 0%, rgba(10,10,10,.86) 45%, rgba(10,10,10,.62) 100%),
+      linear-gradient(0deg, var(--ink) 0%, transparent 30%);
+  }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--cond); font-weight: 600; font-size: .9rem;
+    letter-spacing: .28em; text-transform: uppercase; color: var(--volt);
+    margin-bottom: 22px;
+    animation: rise .7s .05s both;
+  }
+  .kicker::before { content: ""; width: 34px; height: 2px; background: var(--volt); }
+  h1 {
+    font-family: var(--display);
+    font-size: clamp(3.2rem, 9.5vw, 7.2rem);
+    line-height: .95; text-transform: uppercase;
+    letter-spacing: .01em;
+    animation: rise .7s .15s both;
+  }
+  h1 .hollow {
+    color: transparent;
+    -webkit-text-stroke: 2px var(--bone);
+  }
+  h1 .volt { color: var(--volt); }
+  .hero p.sub {
+    max-width: 520px; margin-top: 26px;
+    color: var(--gray); font-size: 1.12rem;
+    animation: rise .7s .3s both;
+  }
+  .hero-actions { display: flex; gap: 16px; margin-top: 38px; flex-wrap: wrap; animation: rise .7s .45s both; }
+  .btn {
+    display: inline-block; text-decoration: none; cursor: pointer;
+    font-family: var(--cond); font-weight: 700; font-size: 1.05rem;
+    letter-spacing: .14em; text-transform: uppercase;
+    padding: 15px 34px; border: none;
+    transition: transform .15s, box-shadow .15s, background .2s, color .2s;
+  }
+  .btn-volt {
+    background: var(--volt); color: var(--ink);
+    clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+    box-shadow: 0 0 0 rgba(216,255,46,0);
+  }
+  .btn-volt:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(216,255,46,.25); }
+  .btn-ghost {
+    background: transparent; color: var(--bone);
+    border: 1px solid var(--line);
+  }
+  .btn-ghost:hover { border-color: var(--volt); color: var(--volt); }
+  .hero-stats {
+    display: flex; gap: 0; margin-top: 70px;
+    border: 1px solid var(--line);
+    animation: rise .7s .6s both;
+  }
+  .stat { flex: 1; padding: 22px 26px; border-right: 1px solid var(--line); }
+  .stat:last-child { border-right: none; }
+  .stat b { display: block; font-family: var(--display); font-size: 2rem; color: var(--volt); }
+  .stat small { font-family: var(--cond); letter-spacing: .18em; text-transform: uppercase; color: var(--gray); font-size: .78rem; }
+  @media (max-width: 640px) { .hero-stats { flex-direction: column; } .stat { border-right: none; border-bottom: 1px solid var(--line); } .stat:last-child { border-bottom: none; } }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- sections ---------- */
+  section { padding: 90px 0; border-bottom: 1px solid var(--line); }
+  .sec-head { display: flex; align-items: baseline; gap: 20px; margin-bottom: 46px; flex-wrap: wrap; }
+  .sec-head h2 {
+    font-family: var(--display); font-size: clamp(2rem, 5vw, 3.2rem);
+    text-transform: uppercase; letter-spacing: .01em;
+  }
+  .sec-head .num {
+    font-family: var(--cond); font-weight: 600; color: var(--volt);
+    letter-spacing: .2em; font-size: 1rem;
+  }
+
+  /* ---------- gallery ---------- */
+  .gallery {
+    display: grid; gap: 14px;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 190px;
+  }
+  .tile {
+    position: relative; overflow: hidden;
+    border: 1px solid var(--line);
+    display: flex; align-items: flex-end;
+    transition: transform .25s, border-color .25s;
+  }
+  .tile:hover { transform: translateY(-4px); border-color: var(--volt); }
+  .tile.big { grid-column: span 2; grid-row: span 2; }
+  .tile.wide { grid-column: span 2; }
+  .tile-bg { position: absolute; inset: 0; }
+  .t1 .tile-bg { background: linear-gradient(135deg, #1c1e14, #0e0f0a 60%), radial-gradient(circle at 30% 30%, rgba(216,255,46,.15), transparent 55%); background-blend-mode: screen; }
+  .t2 .tile-bg { background: repeating-linear-gradient(45deg, #141414 0 18px, #101010 18px 36px); }
+  .t3 .tile-bg { background: radial-gradient(circle at 70% 20%, #23261a, #0c0c0c 70%); }
+  .t4 .tile-bg { background: linear-gradient(160deg, #171717, #0b0b0b), repeating-linear-gradient(-45deg, transparent 0 30px, rgba(216,255,46,.05) 30px 32px); }
+  .t5 .tile-bg { background: linear-gradient(200deg, #1b1c15 0%, #0a0a0a 70%); }
+  .tile-bg::after {
+    content: attr(data-icon);
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3.4rem; opacity: .35;
+    filter: grayscale(.4);
+  }
+  .tile-label {
+    position: relative; z-index: 1;
+    margin: 16px;
+    font-family: var(--cond); font-weight: 700; font-size: .92rem;
+    letter-spacing: .16em; text-transform: uppercase;
+    background: var(--ink); color: var(--bone);
+    border-left: 3px solid var(--volt);
+    padding: 6px 12px;
+  }
+  @media (max-width: 820px) { .gallery { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .gallery { grid-template-columns: 1fr; grid-auto-rows: 170px; } .tile.big, .tile.wide { grid-column: span 1; grid-row: span 1; } }
+
+  /* ---------- pricing ---------- */
+  #pricing { background: var(--ink-2); }
+  .price-card {
+    max-width: 560px; margin: 0 auto;
+    border: 1px solid var(--line);
+    background: var(--ink);
+    padding: 54px 44px 46px;
+    text-align: center;
+    position: relative;
+  }
+  .price-card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--volt), transparent 70%);
+  }
+  .promo-badge {
+    display: none;
+    position: absolute; top: -16px; right: 22px;
+    background: var(--volt); color: var(--ink);
+    font-family: var(--cond); font-weight: 700; font-size: .85rem;
+    letter-spacing: .2em; text-transform: uppercase;
+    padding: 8px 18px;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    animation: pulse 1.6s infinite;
+  }
+  .price-card.promo .promo-badge { display: block; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  .plan-name { font-family: var(--cond); font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: var(--gray); font-size: .95rem; }
+  .price-line { margin: 26px 0 6px; display: flex; align-items: baseline; justify-content: center; gap: 16px; flex-wrap: wrap; }
+  .price-old {
+    display: none;
+    font-family: var(--display); font-size: 2rem; color: var(--gray);
+    text-decoration: line-through; text-decoration-color: #e0402e; text-decoration-thickness: 3px;
+  }
+  .price-card.promo .price-old { display: inline; }
+  .price-now { font-family: var(--display); font-size: clamp(3.4rem, 8vw, 4.6rem); color: var(--bone); }
+  .price-card.promo .price-now { color: var(--volt); }
+  .price-per { color: var(--gray); font-family: var(--cond); letter-spacing: .14em; text-transform: uppercase; }
+  .promo-ends {
+    display: none;
+    margin-top: 10px;
+    font-family: var(--cond); font-weight: 600; font-size: .95rem;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--volt);
+  }
+  .price-card.promo .promo-ends.has-date { display: block; }
+  .perks { list-style: none; margin: 34px 0 38px; text-align: left; display: grid; gap: 12px; }
+  .perks li { display: flex; gap: 12px; color: #c9c7be; }
+  .perks li::before { content: "▸"; color: var(--volt); font-weight: 700; }
+
+  /* ---------- form ---------- */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+  @media (max-width: 820px) { .form-grid { grid-template-columns: 1fr; } }
+  .form-pitch h3 { font-family: var(--display); font-size: 2rem; text-transform: uppercase; margin-bottom: 16px; }
+  .form-pitch p { color: var(--gray); max-width: 420px; }
+  .lead-form { display: grid; gap: 20px; }
+  .field label {
+    display: block; margin-bottom: 8px;
+    font-family: var(--cond); font-weight: 600; font-size: .88rem;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--gray);
+  }
+  .field input, .field select {
+    width: 100%; padding: 14px 16px;
+    background: var(--ink-3); border: 1px solid var(--line);
+    color: var(--bone); font-family: var(--body); font-size: 1rem;
+    outline: none; transition: border-color .2s;
+    border-radius: 0; appearance: none;
+  }
+  .field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23d8ff2e' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 16px center;
+  }
+  .field input:focus, .field select:focus { border-color: var(--volt); }
+  .lead-form .btn { justify-self: start; }
+
+  /* ---------- footer ---------- */
+  footer { padding: 46px 0 60px; color: var(--gray); font-size: .92rem; }
+  .foot-inner { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+
+  /* ---------- whatsapp float ---------- */
+  .wa-float {
+    position: fixed; right: 22px; bottom: 22px; z-index: 100;
+    width: 60px; height: 60px; border-radius: 50%;
+    background: #25d366; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 24px rgba(37,211,102,.4);
+    transition: transform .2s;
+  }
+  .wa-float:hover { transform: scale(1.1); }
+  .wa-float svg { width: 32px; height: 32px; fill: #fff; }
+
+  /* ---------- toast ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: 32px; z-index: 200;
+    transform: translate(-50%, 120px);
+    background: var(--volt); color: var(--ink);
+    font-family: var(--cond); font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    padding: 15px 30px;
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+    transition: transform .35s cubic-bezier(.2,.9,.3,1.2);
+    box-shadow: 0 10px 40px rgba(216,255,46,.35);
+  }
+  .toast.show { transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <a class="logo" href="#">IRON<span>HAUS</span></a>
+    <div class="nav-links">
+      <a href="#gallery">The Floor</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#join" class="nav-cta">Free Trial</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">Kuala Lumpur · Open 6AM – 12AM</div>
+    <h1>Strength<br><span class="hollow">Is Not</span><br><span class="volt">Given.</span></h1>
+    <p class="sub">No mirrors for posing. No excuses. 12,000 sq ft of iron, chalk and intent — built for people who show up.</p>
+    <div class="hero-actions">
+      <a class="btn btn-volt" href="#join">Claim Free Trial</a>
+      <a class="btn btn-ghost" href="#pricing">See Pricing</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><b>12,000</b><small>sq ft training floor</small></div>
+      <div class="stat"><b>40+</b><small>squat racks &amp; platforms</small></div>
+      <div class="stat"><b>18hrs</b><small>open daily</small></div>
+      <div class="stat"><b>0</b><small>lousy excuses accepted</small></div>
+    </div>
+  </div>
+</header>
+
+<section id="gallery">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">01</span><h2>The Floor</h2></div>
+    <div class="gallery">
+      <div class="tile big t1"><div class="tile-bg" data-icon="🏋️"></div><div class="tile-label">Main Gym Floor</div></div>
+      <div class="tile t2"><div class="tile-bg" data-icon="🔩"></div><div class="tile-label">Free Weights</div></div>
+      <div class="tile t3"><div class="tile-bg" data-icon="🥊"></div><div class="tile-label">Combat Zone</div></div>
+      <div class="tile wide t4"><div class="tile-bg" data-icon="🏃"></div><div class="tile-label">Conditioning &amp; Turf</div></div>
+      <div class="tile t5"><div class="tile-bg" data-icon="🧘"></div><div class="tile-label">Recovery Room</div></div>
+      <div class="tile t2"><div class="tile-bg" data-icon="⚙️"></div><div class="tile-label">Machines &amp; Cables</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">02</span><h2>One Plan. All In.</h2></div>
+    <div class="price-card" id="priceCard">
+      <div class="promo-badge" id="promoBadge">Promotion</div>
+      <div class="plan-name">Monthly Membership</div>
+      <div class="price-line">
+        <span class="price-old" id="priceOld"></span>
+        <span class="price-now" id="priceNow">—</span>
+        <span class="price-per">/ month</span>
+      </div>
+      <div class="promo-ends" id="promoEnds"></div>
+      <ul class="perks">
+        <li>Unlimited access, 6AM – midnight, all zones</li>
+        <li>Free onboarding session with a coach</li>
+        <li>No joining fee. No lock-in contract.</li>
+        <li>Towel service, showers &amp; lockers included</li>
+      </ul>
+      <a class="btn btn-volt" href="#join">Start Now</a>
+    </div>
+  </div>
+</section>
+
+<section id="join">
+  <div class="wrap form-grid">
+    <div class="form-pitch">
+      <div class="sec-head" style="margin-bottom:18px"><span class="num">03</span><h2>Get Your Free Trial</h2></div>
+      <p>Drop your details and we'll WhatsApp you within the hour to lock in your first session. First visit is on us — bring shoes, we'll handle the rest.</p>
+    </div>
+    <form class="lead-form" id="leadForm">
+      <div class="field">
+        <label for="name">Name *</label>
+        <input id="name" name="name" type="text" placeholder="Your name" required maxlength="120">
+      </div>
+      <div class="field">
+        <label for="phone">Phone / WhatsApp *</label>
+        <input id="phone" name="phone" type="tel" placeholder="e.g. 012-345 6789" required maxlength="40">
+      </div>
+      <div class="field">
+        <label for="preferredTime">Preferred Time to Visit</label>
+        <select id="preferredTime" name="preferredTime">
+          <option>Morning</option>
+          <option>Afternoon</option>
+          <option>Evening</option>
+        </select>
+      </div>
+      <button class="btn btn-volt" type="submit" id="submitBtn">Send It</button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-inner">
+    <div>© <span id="yr"></span> IRONHAUS Strength Co. — Jalan Besi 12, Kuala Lumpur</div>
+    <div>Built heavy. Lifted daily.</div>
+  </div>
+</footer>
+
+<!-- Floating WhatsApp -->
+<a class="wa-float" id="waFloat" href="#" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+  <svg viewBox="0 0 32 32"><path d="M16 3C9.4 3 4 8.4 4 15c0 2.1.6 4.2 1.6 6L4 29l8.2-1.5c1.7.9 3.7 1.5 5.8 1.5 6.6 0 12-5.4 12-12S22.6 3 16 3zm0 21.8c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-4.9.9.9-4.7-.2-.4c-1-1.6-1.5-3.4-1.5-5.2 0-5.4 4.4-9.8 9.8-9.8s9.8 4.4 9.8 9.8-4.4 9.8-9.8 9.8zm5.4-7.3c-.3-.1-1.7-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.4-1.5-.9-.8-1.5-1.8-1.6-2.1-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3z"/></svg>
+</a>
+
+<div class="toast" id="toast">✓ Got it — we'll WhatsApp you shortly!</div>
+
+<script>
+  // ====== CONFIG: set your gym's WhatsApp number (country code, no + or spaces) ======
+  const WHATSAPP_NUMBER = "60123456789";
+  // ====================================================================================
+
+  document.getElementById("waFloat").href = "https://wa.me/" + WHATSAPP_NUMBER;
+  document.getElementById("yr").textContent = new Date().getFullYear();
+
+  // ---- dynamic pricing (polls DB every 5s so admin changes appear live) ----
+  const card = document.getElementById("priceCard");
+  const elOld = document.getElementById("priceOld");
+  const elNow = document.getElementById("priceNow");
+
+  async function refreshPricing() {
+    try {
+      const r = await fetch("/api/pricing");
+      if (!r.ok) return;
+      const p = await r.json();
+      const elBadge = document.getElementById("promoBadge");
+      const elEnds = document.getElementById("promoEnds");
+      if (p.promoEnabled) {
+        card.classList.add("promo");
+        elOld.textContent = p.currency + p.basePrice;
+        elNow.textContent = p.currency + p.promoPrice;
+        elBadge.textContent = p.promoLabel || "Promotion";
+        if (p.promoEndsAt) {
+          const d = new Date(p.promoEndsAt + "T00:00:00").toLocaleDateString("en-MY", {
+            day: "numeric", month: "short", year: "numeric"
+          });
+          elEnds.textContent = "⏳ Promo runs until " + d;
+          elEnds.classList.add("has-date");
+        } else {
+          elEnds.classList.remove("has-date");
+        }
+      } else {
+        card.classList.remove("promo");
+        elNow.textContent = p.currency + p.basePrice;
+      }
+    } catch { /* server unreachable — keep last known price */ }
+  }
+  refreshPricing();
+  setInterval(refreshPricing, 5000);
+
+  // ---- lead form ----
+  const form = document.getElementById("leadForm");
+  const toast = document.getElementById("toast");
+  const submitBtn = document.getElementById("submitBtn");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending…";
+    try {
+      const r = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: form.name.value,
+          phone: form.phone.value,
+          preferredTime: form.preferredTime.value
+        })
+      });
+      if (!r.ok) throw new Error("failed");
+      form.reset();
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 3200);
+    } catch {
+      alert("Something went wrong — please try again or WhatsApp us directly.");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Send It";
+    }
+  });
+</script>
+</body>
+</html>

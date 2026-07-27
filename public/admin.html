@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRONHAUS — Owner Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --ink-2: #121210;
+    --ink-3: #1a1a18;
+    --volt: #d8ff2e;
+    --bone: #f2f0e9;
+    --gray: #8a8a82;
+    --line: #262622;
+    --red: #e0402e;
+    --display: "Anton", sans-serif;
+    --cond: "Barlow Condensed", sans-serif;
+    --body: "Barlow", sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--ink); color: var(--bone); font-family: var(--body); min-height: 100vh; }
+  ::selection { background: var(--volt); color: var(--ink); }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+  header {
+    border-bottom: 1px solid var(--line);
+    background: var(--ink-2);
+  }
+  .head-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { font-family: var(--display); font-size: 1.35rem; letter-spacing: .04em; }
+  .logo span { color: var(--volt); }
+  .logo small { font-family: var(--cond); font-size: .8rem; color: var(--gray); letter-spacing: .25em; text-transform: uppercase; margin-left: 12px; }
+  .head-actions { display: flex; gap: 14px; align-items: center; }
+  .link-btn {
+    background: none; border: 1px solid var(--line); color: var(--gray);
+    font-family: var(--cond); font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    font-size: .82rem; padding: 8px 16px; cursor: pointer; text-decoration: none;
+    transition: color .2s, border-color .2s;
+  }
+  .link-btn:hover { color: var(--volt); border-color: var(--volt); }
+
+  /* ---------- login gate ---------- */
+  .gate {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background:
+      radial-gradient(ellipse 70% 50% at 50% 0%, rgba(216,255,46,.06), transparent 60%),
+      var(--ink);
+  }
+  .gate-card {
+    width: min(400px, 92vw);
+    border: 1px solid var(--line); background: var(--ink-2);
+    padding: 44px 38px; text-align: center; position: relative;
+  }
+  .gate-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--volt), transparent 70%); }
+  .gate-card h1 { font-family: var(--display); font-size: 1.8rem; text-transform: uppercase; margin-bottom: 6px; }
+  .gate-card p { color: var(--gray); font-size: .95rem; margin-bottom: 28px; }
+  .gate-card input {
+    width: 100%; padding: 14px 16px; text-align: center;
+    background: var(--ink-3); border: 1px solid var(--line); color: var(--bone);
+    font-family: var(--cond); font-size: 1.4rem; letter-spacing: .5em;
+    outline: none; border-radius: 0;
+  }
+  .gate-card input:focus { border-color: var(--volt); }
+  .gate-err { color: var(--red); font-size: .88rem; min-height: 1.4em; margin-top: 10px; }
+
+  .btn {
+    display: inline-block; border: none; cursor: pointer;
+    font-family: var(--cond); font-weight: 700; font-size: 1rem;
+    letter-spacing: .14em; text-transform: uppercase;
+    background: var(--volt); color: var(--ink);
+    padding: 13px 32px; margin-top: 18px;
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 26px rgba(216,255,46,.25); }
+  .btn:disabled { opacity: .6; cursor: default; transform: none; }
+
+  /* ---------- dashboard ---------- */
+  main { padding: 44px 0 80px; }
+  .panel {
+    border: 1px solid var(--line); background: var(--ink-2);
+    padding: 30px; margin-bottom: 34px;
+  }
+  .panel h2 {
+    font-family: var(--display); font-size: 1.4rem; text-transform: uppercase;
+    letter-spacing: .02em; margin-bottom: 24px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .panel h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+  .pricing-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 22px; align-items: end; }
+  @media (max-width: 760px) { .pricing-grid { grid-template-columns: 1fr 1fr; } }
+  .field label {
+    display: block; margin-bottom: 8px;
+    font-family: var(--cond); font-weight: 600; font-size: .82rem;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--gray);
+  }
+  .money { position: relative; }
+  .money::before {
+    content: "RM"; position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    font-family: var(--cond); font-weight: 700; color: var(--volt); font-size: .95rem;
+  }
+  .field input[type=number],
+  .field input[type=text],
+  .field input[type=date] {
+    width: 100%; padding: 13px 14px;
+    background: var(--ink-3); border: 1px solid var(--line); color: var(--bone);
+    font-size: 1.05rem; font-family: var(--body); outline: none; border-radius: 0;
+  }
+  .money input[type=number] { padding-left: 48px; }
+  .field input:focus { border-color: var(--volt); }
+  .field input[type=date] { color-scheme: dark; }
+
+  /* toggle */
+  .toggle-wrap { display: flex; align-items: center; gap: 14px; padding-bottom: 6px; }
+  .switch { position: relative; width: 62px; height: 32px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0; cursor: pointer;
+    background: var(--ink-3); border: 1px solid var(--line);
+    transition: .25s;
+  }
+  .slider::before {
+    content: ""; position: absolute; left: 4px; top: 4px;
+    width: 22px; height: 22px; background: var(--gray);
+    transition: .25s;
+  }
+  .switch input:checked + .slider { background: rgba(216,255,46,.15); border-color: var(--volt); }
+  .switch input:checked + .slider::before { transform: translateX(30px); background: var(--volt); }
+  .toggle-state { font-family: var(--cond); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: .9rem; color: var(--gray); }
+  .toggle-state.on { color: var(--volt); }
+
+  .save-note { font-family: var(--cond); letter-spacing: .1em; text-transform: uppercase; font-size: .85rem; color: var(--volt); min-height: 1.3em; margin-top: 12px; }
+
+  /* preview strip */
+  .live-preview {
+    margin-top: 22px; padding: 16px 20px;
+    border: 1px dashed var(--line); color: var(--gray); font-size: .95rem;
+    display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap;
+  }
+  .live-preview .old { text-decoration: line-through; text-decoration-color: var(--red); }
+  .live-preview .now { color: var(--volt); font-weight: 700; font-size: 1.15rem; }
+
+  /* table */
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 760px; }
+  th {
+    font-family: var(--cond); font-weight: 600; font-size: .8rem;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--gray);
+    text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line);
+  }
+  td { padding: 14px; border-bottom: 1px solid var(--line); font-size: .96rem; vertical-align: middle; }
+  tr:hover td { background: rgba(216,255,46,.025); }
+  .lead-name { font-weight: 600; }
+  .lead-phone { color: var(--gray); }
+  td select {
+    background: var(--ink-3); border: 1px solid var(--line); color: var(--bone);
+    font-family: var(--cond); font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+    font-size: .85rem; padding: 8px 10px; cursor: pointer; outline: none; border-radius: 0;
+  }
+  td select.st-New { border-color: var(--volt); color: var(--volt); }
+  td select.st-Contacted { border-color: #e8a33d; color: #e8a33d; }
+  td select.st-Visited { border-color: #4cc38a; color: #4cc38a; }
+  .wa-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #25d366; color: #062e17; text-decoration: none;
+    font-family: var(--cond); font-weight: 700; font-size: .82rem;
+    letter-spacing: .1em; text-transform: uppercase;
+    padding: 9px 14px; white-space: nowrap;
+    transition: transform .15s;
+  }
+  .wa-btn:hover { transform: translateY(-2px); }
+  .del-btn {
+    background: none; border: 1px solid var(--line); color: var(--gray);
+    font-family: var(--cond); font-weight: 700; font-size: .82rem;
+    letter-spacing: .1em; text-transform: uppercase;
+    padding: 9px 14px; cursor: pointer; white-space: nowrap;
+    transition: color .15s, border-color .15s, background .15s;
+  }
+  .del-btn:hover { border-color: var(--red); color: var(--red); }
+  .del-btn.armed {
+    background: var(--red); border-color: var(--red); color: #fff;
+    animation: shake .3s;
+  }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+  .action-cell { display: flex; gap: 8px; align-items: center; }
+  .empty { text-align: center; color: var(--gray); padding: 44px 0; }
+  .count-chip {
+    font-family: var(--cond); font-weight: 700; font-size: .85rem;
+    background: var(--volt); color: var(--ink); padding: 3px 10px; letter-spacing: .05em;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN GATE ============ -->
+<div class="gate" id="gate">
+  <form class="gate-card" id="gateForm">
+    <h1>Owner <span style="color:var(--volt)">Portal</span></h1>
+    <p>Enter your admin PIN to continue</p>
+    <input type="password" id="pinInput" inputmode="numeric" autocomplete="off" placeholder="••••" autofocus>
+    <div class="gate-err" id="gateErr"></div>
+    <button class="btn" type="submit">Unlock</button>
+  </form>
+</div>
+
+<!-- ============ DASHBOARD ============ -->
+<div id="dash" class="hidden">
+  <header>
+    <div class="wrap head-inner">
+      <div class="logo">IRON<span>HAUS</span><small>Owner Portal</small></div>
+      <div class="head-actions">
+        <a class="link-btn" href="/" target="_blank">View Site ↗</a>
+        <button class="link-btn" id="logoutBtn">Lock</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Pricing manager -->
+    <section class="panel">
+      <h2>🏷️ Pricing &amp; Promotion</h2>
+      <form id="pricingForm">
+        <div class="pricing-grid">
+          <div class="field">
+            <label for="basePrice">Base Price / Month</label>
+            <div class="money"><input type="number" id="basePrice" min="1" step="1" required></div>
+          </div>
+          <div class="field">
+            <label for="promoPrice">Promo Price / Month</label>
+            <div class="money"><input type="number" id="promoPrice" min="1" step="1" required></div>
+          </div>
+          <div class="field">
+            <label>Promotion</label>
+            <div class="toggle-wrap">
+              <label class="switch">
+                <input type="checkbox" id="promoToggle">
+                <span class="slider"></span>
+              </label>
+              <span class="toggle-state" id="toggleState">OFF</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="promoLabel">Promo Name</label>
+            <input type="text" id="promoLabel" maxlength="60" placeholder="e.g. Merdeka Special">
+          </div>
+          <div class="field">
+            <label for="promoEndsAt">Promo Runs Until</label>
+            <input type="date" id="promoEndsAt">
+          </div>
+          <button class="btn" type="submit" id="saveBtn" style="margin-top:0">Save Pricing Changes</button>
+        </div>
+        <div class="save-note" id="saveNote"></div>
+        <div class="live-preview" id="livePreview"></div>
+      </form>
+    </section>
+
+    <!-- Leads -->
+    <section class="panel">
+      <h2>📋 Lead Submissions <span class="count-chip" id="leadCount">0</span></h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Submitted</th>
+              <th>Name</th>
+              <th>Phone / WhatsApp</th>
+              <th>Preferred Time</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="leadRows"></tbody>
+        </table>
+        <div class="empty hidden" id="emptyState">No leads yet — they'll appear here the moment someone submits the form.</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  let PIN = sessionStorage.getItem("ih_pin") || "";
+
+  const gate = document.getElementById("gate");
+  const dash = document.getElementById("dash");
+  const gateErr = document.getElementById("gateErr");
+
+  // ---------- auth ----------
+  document.getElementById("gateForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const pin = document.getElementById("pinInput").value;
+    const r = await fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pin })
+    });
+    if (r.ok) {
+      PIN = pin;
+      sessionStorage.setItem("ih_pin", pin);
+      enterDash();
+    } else {
+      gateErr.textContent = "Wrong PIN — try again.";
+      document.getElementById("pinInput").value = "";
+    }
+  });
+
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    sessionStorage.removeItem("ih_pin");
+    location.reload();
+  });
+
+  function authHeaders(extra = {}) {
+    return { "x-admin-pin": PIN, "Content-Type": "application/json", ...extra };
+  }
+
+  async function enterDash() {
+    gate.classList.add("hidden");
+    dash.classList.remove("hidden");
+    await Promise.all([loadPricing(), loadLeads()]);
+    setInterval(loadLeads, 5000); // live-refresh leads
+  }
+
+  // auto-login if PIN cached this session
+  if (PIN) {
+    fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pin: PIN })
+    }).then((r) => { if (r.ok) enterDash(); else sessionStorage.removeItem("ih_pin"); });
+  }
+
+  // ---------- pricing manager ----------
+  const basePriceEl = document.getElementById("basePrice");
+  const promoPriceEl = document.getElementById("promoPrice");
+  const promoToggle = document.getElementById("promoToggle");
+  const promoLabelEl = document.getElementById("promoLabel");
+  const promoEndsAtEl = document.getElementById("promoEndsAt");
+  const toggleState = document.getElementById("toggleState");
+  const saveNote = document.getElementById("saveNote");
+  const livePreview = document.getElementById("livePreview");
+
+  function renderToggle() {
+    toggleState.textContent = promoToggle.checked ? "ON" : "OFF";
+    toggleState.classList.toggle("on", promoToggle.checked);
+    renderPreview();
+  }
+  promoToggle.addEventListener("change", renderToggle);
+  [basePriceEl, promoPriceEl, promoLabelEl, promoEndsAtEl].forEach((el) =>
+    el.addEventListener("input", renderPreview));
+
+  function fmtEndDate(ymd) {
+    return new Date(ymd + "T00:00:00").toLocaleDateString("en-MY", {
+      day: "numeric", month: "short", year: "numeric"
+    });
+  }
+
+  function renderPreview() {
+    const base = basePriceEl.value || "—";
+    const promo = promoPriceEl.value || "—";
+    if (promoToggle.checked) {
+      const badge = promoLabelEl.value.trim() || "PROMOTION";
+      const until = promoEndsAtEl.value ? ` &nbsp;·&nbsp; runs until ${fmtEndDate(promoEndsAtEl.value)}` : "";
+      livePreview.innerHTML =
+        `Customers will see: <span class="old">RM${base}</span> <span class="now">RM${promo}</span> / month` +
+        ` &nbsp;·&nbsp; "${badge}" badge shown${until}`;
+    } else {
+      livePreview.innerHTML = `Customers will see: <span class="now">RM${base}</span> / month`;
+    }
+  }
+
+  async function loadPricing() {
+    const r = await fetch("/api/pricing");
+    const p = await r.json();
+    basePriceEl.value = p.basePrice;
+    promoPriceEl.value = p.promoPrice;
+    promoToggle.checked = p.promoEnabled;
+    promoLabelEl.value = p.promoLabel || "";
+    promoEndsAtEl.value = p.promoEndsAt || "";
+    renderToggle();
+  }
+
+  document.getElementById("pricingForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("saveBtn");
+    btn.disabled = true;
+    const r = await fetch("/api/pricing", {
+      method: "PUT",
+      headers: authHeaders(),
+      body: JSON.stringify({
+        basePrice: Number(basePriceEl.value),
+        promoPrice: Number(promoPriceEl.value),
+        promoEnabled: promoToggle.checked,
+        promoLabel: promoLabelEl.value,
+        promoEndsAt: promoEndsAtEl.value
+      })
+    });
+    btn.disabled = false;
+    if (r.ok) {
+      saveNote.textContent = "✓ Saved — live on the customer page now";
+      setTimeout(() => (saveNote.textContent = ""), 3000);
+    } else {
+      const err = await r.json().catch(() => ({}));
+      saveNote.textContent = "✗ " + (err.error || "Save failed");
+    }
+  });
+
+  // ---------- leads table ----------
+  const leadRows = document.getElementById("leadRows");
+  const emptyState = document.getElementById("emptyState");
+  const leadCount = document.getElementById("leadCount");
+
+  function fmtDate(iso) {
+    return new Date(iso).toLocaleString("en-MY", {
+      day: "2-digit", month: "short", year: "numeric",
+      hour: "2-digit", minute: "2-digit"
+    });
+  }
+
+  function waLink(lead) {
+    const phone = lead.phone.replace(/[^0-9]/g, "");
+    const text = encodeURIComponent(`Hi ${lead.name}, thanks for reaching out to our gym!`);
+    return `https://wa.me/${phone}?text=${text}`;
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  let lastLeadsJson = "";
+
+  async function loadLeads() {
+    const r = await fetch("/api/leads", { headers: { "x-admin-pin": PIN } });
+    if (!r.ok) return;
+    const leads = await r.json();
+    const json = JSON.stringify(leads);
+    if (json === lastLeadsJson) return; // nothing changed — don't disturb the DOM
+    lastLeadsJson = json;
+    leadCount.textContent = leads.length;
+    emptyState.classList.toggle("hidden", leads.length > 0);
+    leadRows.innerHTML = leads.map((l) => `
+      <tr>
+        <td>${fmtDate(l.createdAt)}</td>
+        <td class="lead-name">${esc(l.name)}</td>
+        <td class="lead-phone">${esc(l.phone)}</td>
+        <td>${esc(l.preferredTime)}</td>
+        <td>
+          <select class="st-${l.status}" data-id="${l.id}">
+            ${["New", "Contacted", "Visited"].map((s) =>
+              `<option ${s === l.status ? "selected" : ""}>${s}</option>`).join("")}
+          </select>
+        </td>
+        <td>
+          <div class="action-cell">
+            <a class="wa-btn" href="${waLink(l)}" target="_blank" rel="noopener">💬 Chat on WhatsApp</a>
+            <button class="del-btn" data-id="${l.id}" title="Delete this lead">✕ Delete</button>
+          </div>
+        </td>
+      </tr>`).join("");
+
+    leadRows.querySelectorAll("select").forEach((sel) => {
+      sel.addEventListener("change", async () => {
+        sel.className = "st-" + sel.value;
+        await fetch("/api/leads/" + sel.dataset.id, {
+          method: "PATCH",
+          headers: authHeaders(),
+          body: JSON.stringify({ status: sel.value })
+        });
+      });
+    });
+
+    // two-step delete: first click arms the button, second click deletes
+    leadRows.querySelectorAll(".del-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (!btn.classList.contains("armed")) {
+          btn.classList.add("armed");
+          btn.textContent = "Sure? Click to confirm";
+          // disarm automatically if they don't confirm within 4s
+          btn._disarm = setTimeout(() => {
+            btn.classList.remove("armed");
+            btn.textContent = "✕ Delete";
+          }, 4000);
+          return;
+        }
+        clearTimeout(btn._disarm);
+        btn.disabled = true;
+        const r = await fetch("/api/leads/" + btn.dataset.id, {
+          method: "DELETE",
+          headers: { "x-admin-pin": PIN }
+        });
+        if (r.ok) {
+          lastLeadsJson = ""; // force re-render
+          await loadLeads();
+        } else {
+          btn.disabled = false;
+          btn.classList.remove("armed");
+          btn.textContent = "✕ Delete";
+        }
+      });
+    });
+  }
+</script>
+</body>
+</html>
